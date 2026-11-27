@@ -85,9 +85,9 @@ export default function QuizPanel() {
           timeMs: Date.now() - shownAt.current,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error ?? "Memo rejected.");
+      const data = await res.json().catch(() => null);
+     if (!res.ok || !data) {
+        setError(data?.error ?? "Memo rejected.");
         return;
       }
       setResult(data);
@@ -106,9 +106,9 @@ export default function QuizPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ quizId }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error ?? "Memo rejected.");
+      const data = await res.json().catch(() => null);
+     if (!res.ok || !data) {
+        setError(data?.error ?? "Memo rejected.");
         return;
       }
       setFinish(data);
