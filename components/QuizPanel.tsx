@@ -27,7 +27,7 @@ export default function QuizPanel() {
   const [finish, setFinish] = useState<Finish | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [msLeft, setMsLeft] = useState(TIME_LIMIT_MS);
-  const shownAt = useRef(Date.now());
+  const shownAt = useRef(0);
 
   // 1. Load the quiz
   useEffect(() => {
