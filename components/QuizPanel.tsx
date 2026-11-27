@@ -4,7 +4,9 @@ import PixelPanel from "@/components/ui/PixelPanel";
 import ChunkyButton from "@/components/ui/ChunkyButton";
 import CountUp from "@/components/ui/CountUp";
 import { createClient } from "@/lib/supabase/client";
-import { refreshMember } from "@/lib/useMember";
+import { ensureMember, refreshMember } from "@/lib/useMember";
+import { rankForXp } from "@/lib/ranks";
+import { recordAnswer, resetQuizProgress } from "@/lib/quizProgress";
 
 const TIME_LIMIT_MS = 30000;
 
@@ -26,44 +28,99 @@ export default function QuizPanel() {
   const [score, setScore] = useState(0);
   const [finish, setFinish] = useState<Finish | null>(null);
   const [finishing, setFinishing] = useState(false);
+  const [pendingFinish, setPendingFinish] = useState(false);
   const [msLeft, setMsLeft] = useState(TIME_LIMIT_MS);
   const shownAt = useRef(0);
 
-  // 1. Load the quiz
+  // 1. Load the quiz, then restore the member's progress on it (if any)
   useEffect(() => {
-    createClient()
-      .from("quizzes")
-      .select("id, publish_date, quiz_questions(position, questions(id, prompt, options))")
-      .order("publish_date", { ascending: false })
-      .limit(1)
-      .single()
-      .then(({ data, error }) => {
-        if (error || !data) {
-          setError(error?.message ?? "No quiz found.");
-          return;
+    let cancelled = false;
+
+    async function load() {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("quizzes")
+        .select("id, publish_date, quiz_questions(position, questions(id, prompt, options))")
+        .order("publish_date", { ascending: false })
+        .limit(1)
+        .single();
+      if (cancelled) return;
+      if (error || !data) {
+        setError(error?.message ?? "No quiz found.");
+        return;
+      }
+
+      const list: Question[] = [...data.quiz_questions]
+        .sort((a: { position: number }, b: { position: number }) => a.position - b.position)
+        .map((qq: { questions: Question }) => qq.questions);
+
+      // Has this member already started or finished this quiz?
+      const member = await ensureMember();
+      if (cancelled) return;
+
+      if (member) {
+        const { data: attempt } = await supabase
+          .from("attempts")
+          .select("id, score, xp_awarded, finished_at")
+          .eq("user_id", member.id)
+          .eq("quiz_id", data.id)
+          .maybeSingle();
+
+        if (attempt) {
+          const { data: answers } = await supabase
+            .from("attempt_answers")
+            .select("question_id, correct, points")
+            .eq("attempt_id", attempt.id);
+          const rows = answers ?? [];
+          if (cancelled) return;
+
+          if (attempt.finished_at) {
+            // Finished: show the stored results (no promotion stamp the second time)
+            const rank = rankForXp(member.total_xp);
+            setFinish({
+              points: attempt.score,
+              xp: attempt.xp_awarded,
+              correctCount: rows.filter((r) => r.correct).length,
+              total: list.length,
+              totalXp: member.total_xp,
+              rank: { level: rank.level, title: rank.title, floor: rank.floor },
+              promoted: false,
+            });
+          } else if (rows.length > 0) {
+            // Mid-quiz: rebuild the elevator and score, resume at the next unanswered question
+            resetQuizProgress();
+            rows.forEach((r) => recordAnswer(r.correct, list.length));
+            setScore(rows.reduce((sum, r) => sum + r.points, 0));
+            const answeredIds = new Set(rows.map((r) => r.question_id));
+            const nextIndex = list.findIndex((item) => !answeredIds.has(item.id));
+            if (nextIndex === -1) setPendingFinish(true);
+            else setIndex(nextIndex);
+          }
         }
-        const list = [...data.quiz_questions]
-          .sort((a: { position: number }, b: { position: number }) => a.position - b.position)
-          .map((qq: { questions: Question }) => qq.questions);
-        setQuizId(data.id);
-        setQuestions(list);
-        shownAt.current = Date.now();
-        setMsLeft(TIME_LIMIT_MS);
-      });
+      }
+
+      setQuizId(data.id);
+      setQuestions(list);
+      shownAt.current = Date.now();
+      setMsLeft(TIME_LIMIT_MS);
+    }
+
+    load();
+    return () => { cancelled = true; };
   }, []);
 
   // 2. The countdown: recalculated from the clock, so it can't drift
   useEffect(() => {
-    if (!questions || result || finish) return;
+    if (!questions || result || finish || pendingFinish) return;
     const id = setInterval(() => {
       setMsLeft(Math.max(0, TIME_LIMIT_MS - (Date.now() - shownAt.current)));
     }, 200);
     return () => clearInterval(id);
-  }, [questions, index, result, finish]);
+  }, [questions, index, result, finish, pendingFinish]);
 
   // 3. Time's up: lock in whatever is selected (or nothing)
   useEffect(() => {
-    if (msLeft > 0 || !q || result || submitting || finish) return;
+    if (msLeft > 0 || !q || result || submitting || finish || pendingFinish) return;
     void submit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [msLeft]);
@@ -86,12 +143,13 @@ export default function QuizPanel() {
         }),
       });
       const data = await res.json().catch(() => null);
-     if (!res.ok || !data) {
+      if (!res.ok || !data) {
         setError(data?.error ?? "Memo rejected.");
         return;
       }
       setResult(data);
       setScore((s) => s + data.points);
+      recordAnswer(data.correct, questions?.length ?? 7);
     } finally {
       setSubmitting(false);
     }
@@ -107,12 +165,13 @@ export default function QuizPanel() {
         body: JSON.stringify({ quizId }),
       });
       const data = await res.json().catch(() => null);
-     if (!res.ok || !data) {
+      if (!res.ok || !data) {
         setError(data?.error ?? "Memo rejected.");
         return;
       }
       setFinish(data);
       await refreshMember();
+      if (data.promoted) resetQuizProgress(); // the car now sits at your new floor
     } finally {
       setFinishing(false);
     }
@@ -178,6 +237,20 @@ export default function QuizPanel() {
         <p className="font-mono text-xs text-mute">
           Your file has been stamped, filed and ignored with great care.
         </p>
+      </PixelPanel>
+    );
+  }
+
+  if (pendingFinish) {
+    return (
+      <PixelPanel className="bg-white/40">
+        <div className="mb-2 font-mono text-xs">MISSION 042 · AWAITING REVIEW</div>
+        <h1 className="mb-5 text-2xl font-extrabold leading-tight">
+          All {questions.length} answers are on file.
+        </h1>
+        <ChunkyButton disabled={finishing} onClick={finishQuiz}>
+          {finishing ? "TALLYING…" : "SEE RESULTS"}
+        </ChunkyButton>
       </PixelPanel>
     );
   }

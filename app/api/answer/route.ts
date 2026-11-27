@@ -21,73 +21,69 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
 
-  const { data: link } = await admin
-    .from("quiz_questions")
-    .select("position")
-    .eq("quiz_id", quizId)
-    .eq("question_id", questionId)
-    .maybeSingle();
-  if (!link) {
+  // Four independent lookups, run at the same time
+  const [link, attempt, key, question] = await Promise.all([
+    admin.from("quiz_questions").select("position")
+      .eq("quiz_id", quizId).eq("question_id", questionId).maybeSingle(),
+    admin.from("attempts")
+      .upsert({ user_id: user.id, quiz_id: quizId }, { onConflict: "user_id,quiz_id" })
+      .select("id").single(),
+    admin.from("question_answers").select("correct_answer")
+      .eq("question_id", questionId).single(),
+    admin.from("questions").select("explanation").eq("id", questionId).single(),
+  ]);
+
+  if (!link.data) {
     return NextResponse.json({ error: "That question isn't on this quiz." }, { status: 400 });
   }
-
-  const { data: attempt, error: attemptError } = await admin
-    .from("attempts")
-    .upsert({ user_id: user.id, quiz_id: quizId }, { onConflict: "user_id,quiz_id" })
-    .select("id")
-    .single();
-  if (attemptError || !attempt) {
+  if (attempt.error || !attempt.data) {
     return NextResponse.json({ error: "Could not open your file." }, { status: 500 });
   }
-
-  const { data: key } = await admin
-    .from("question_answers").select("correct_answer").eq("question_id", questionId).single();
-  const { data: question } = await admin
-    .from("questions").select("explanation").eq("id", questionId).single();
-  if (!key || !question) {
+  if (!key.data || !question.data) {
     return NextResponse.json({ error: "Question file is missing." }, { status: 500 });
   }
 
-  const { data: existing } = await admin
-    .from("attempt_answers")
-    .select("correct, points")
-    .eq("attempt_id", attempt.id)
-    .eq("question_id", questionId)
-    .maybeSingle();
-
-  // Time taken, clamped to 0..30s. A missing value counts as "no time left".
   const t = Number.isFinite(timeMs)
     ? Math.max(0, Math.min(Math.round(timeMs), TIME_LIMIT_MS))
     : TIME_LIMIT_MS;
 
-  let correct: boolean;
-  let points: number;
-  if (existing) {
-    // Never regrade: return what was stored the first time
-    correct = existing.correct;
-    points = existing.points;
-  } else {
-    correct = answer.trim().toLowerCase() === key.correct_answer.trim().toLowerCase();
-    points = correct
-      ? POINTS_CORRECT + Math.round(SPEED_BONUS_MAX * (1 - t / TIME_LIMIT_MS))
-      : 0;
-    const { error: insertError } = await admin.from("attempt_answers").insert({
-      attempt_id: attempt.id,
-      question_id: questionId,
-      answer,
-      correct,
-      time_ms: t,
-      points,
-    });
-    if (insertError) {
+  let correct = answer.trim().toLowerCase() === key.data.correct_answer.trim().toLowerCase();
+  let points = correct
+    ? POINTS_CORRECT + Math.round(SPEED_BONUS_MAX * (1 - t / TIME_LIMIT_MS))
+    : 0;
+
+  const { error: insertError } = await admin.from("attempt_answers").insert({
+    attempt_id: attempt.data.id,
+    question_id: questionId,
+    answer,
+    correct,
+    time_ms: t,
+    points,
+  });
+
+  if (insertError) {
+    if (insertError.code === "23505") {
+      // Already answered: never regrade, return what was stored the first time
+      const { data: existing } = await admin
+        .from("attempt_answers")
+        .select("correct, points")
+        .eq("attempt_id", attempt.data.id)
+        .eq("question_id", questionId)
+        .single();
+      if (!existing) {
+        return NextResponse.json({ error: "Could not read your file." }, { status: 500 });
+      }
+      correct = existing.correct;
+      points = existing.points;
+    } else {
       return NextResponse.json({ error: "Could not file your answer." }, { status: 500 });
     }
   }
 
   return NextResponse.json({
     correct,
-    correctAnswer: key.correct_answer,
-    explanation: question.explanation,
+    correctAnswer: key.data.correct_answer,
+    explanation: question.data.explanation,
     points,
   });
 }

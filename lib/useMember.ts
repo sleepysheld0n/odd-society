@@ -35,7 +35,13 @@ async function loadMember(): Promise<Member | null> {
   return profile;
 }
 
-// Call this after something changes the member's data (e.g. finishing a quiz)
+// Resolves once the member is signed in and their profile is loaded
+export function ensureMember(): Promise<Member | null> {
+  inflight ??= loadMember().then((m) => (cache = m));
+  return inflight.then(() => cache);
+}
+
+// Call after something changes the member's data (e.g. finishing a quiz)
 export async function refreshMember() {
   cache = await loadMember();
   listeners.forEach((l) => l(cache));
@@ -45,8 +51,7 @@ export function useMember() {
   const [member, setMember] = useState<Member | null>(cache);
   useEffect(() => {
     listeners.add(setMember);
-    inflight ??= loadMember().then((m) => (cache = m));
-    inflight.then(() => setMember(cache));
+    ensureMember().then(() => setMember(cache));
     return () => { listeners.delete(setMember); };
   }, []);
   return member;
