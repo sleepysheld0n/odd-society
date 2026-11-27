@@ -1,0 +1,114 @@
+[
+  {
+    "slug": "elephant-gestation",
+    "prompt": "Which land mammal has the longest pregnancy?",
+    "options": ["Elephant", "Giraffe", "Rhinoceros", "Hippopotamus"],
+    "answer": "Elephant",
+    "explanation": "Elephants carry their young for around 22 months. Giraffes and rhinos manage roughly 15.",
+    "difficulty": 2
+  },
+  {
+    "slug": "bat-flight",
+    "prompt": "Which of these mammals is capable of true, sustained flight?",
+    "options": ["Flying squirrel", "Bat", "Sugar glider", "Colugo"],
+    "answer": "Bat",
+    "explanation": "Bats are the only mammals that truly fly. The others are expert gliders.",
+    "difficulty": 1
+  },
+  {
+    "slug": "polar-bear-skin",
+    "prompt": "What colour is a polar bear's skin?",
+    "options": ["Pink", "White", "Black", "Grey"],
+    "answer": "Black",
+    "explanation": "Black skin under translucent fur. The fur scatters light, which is why the bear looks white.",
+    "difficulty": 2
+  },
+  {
+    "slug": "uranus-tilt",
+    "prompt": "Which planet spins on its side, tilted at roughly 98 degrees?",
+    "options": ["Neptune", "Uranus", "Saturn", "Jupiter"],
+    "answer": "Uranus",
+    "explanation": "Uranus rolls around the Sun on its side, probably the result of an ancient collision.",
+    "difficulty": 2
+  },
+  {
+    "slug": "sharks-older-than-trees",
+    "prompt": "Rumour or Report: sharks are older than trees.",
+    "options": ["Report", "Rumour"],
+    "answer": "Report",
+    "explanation": "Report. Sharks appeared over 400 million years ago. The first true trees arrived roughly 385 million years ago.",
+    "difficulty": 2
+  },
+  {
+    "slug": "smallest-country",
+    "prompt": "Which is the smallest country in the world by area?",
+    "options": ["Monaco", "Vatican City", "San Marino", "Nauru"],
+    "answer": "Vatican City",
+    "explanation": "Vatican City covers about 0.44 square kilometres, smaller than most city parks.",
+    "difficulty": 1
+  },
+  {
+    "slug": "largest-desert",
+    "prompt": "Which is the largest desert on Earth?",
+    "options": ["Sahara", "Gobi", "Antarctica", "Arabian"],
+    "answer": "Antarctica",
+    "explanation": "A desert is defined by how little precipitation it gets, not by heat. Antarctica is the largest; the Sahara is the largest hot desert.",
+    "difficulty": 3
+  },
+  {
+    "slug": "sunlight-travel-time",
+    "prompt": "Roughly how long does sunlight take to reach Earth?",
+    "options": ["8 seconds", "8 minutes", "8 hours", "8 days"],
+    "answer": "8 minutes",
+    "explanation": "About 8 minutes and 20 seconds, so you always see the Sun as it was a little while ago.",
+    "difficulty": 2
+  },
+  {
+    "slug": "most-native-speakers",
+    "prompt": "Which language has the most native speakers in the world?",
+    "options": ["English", "Spanish", "Mandarin Chinese", "Hindi"],
+    "answer": "Mandarin Chinese",
+    "explanation": "Mandarin Chinese leads by a wide margin, with around 900 million native speakers.",
+    "difficulty": 1
+  },
+  {
+    "slug": "longest-european-river",
+    "prompt": "Which is the longest river in Europe?",
+    "options": ["Danube", "Volga", "Rhine", "Dnieper"],
+    "answer": "Volga",
+    "explanation": "The Volga runs roughly 3,500 km through Russia. The Danube is the longest in the European Union, but the Volga is longer.",
+    "difficulty": 3
+  },
+  {
+    "slug": "backwards-flying-bird",
+    "prompt": "Which bird can fly backwards?",
+    "options": ["Hummingbird", "Swift", "Pigeon", "Eagle"],
+    "answer": "Hummingbird",
+    "explanation": "Hummingbirds hover and fly backwards, because their wings rotate at the shoulder in a figure-eight.",
+    "difficulty": 1
+  },
+  {
+    "slug": "atmosphere-gas",
+    "prompt": "What is the most abundant gas in Earth's atmosphere?",
+    "options": ["Oxygen", "Nitrogen", "Carbon dioxide", "Argon"],
+    "answer": "Nitrogen",
+    "explanation": "Nitrogen makes up about 78 percent of the air. Oxygen is around 21 percent.",
+    "difficulty": 1
+  },
+  {
+    "slug": "octopus-blue-blood",
+    "prompt": "Rumour or Report: octopus blood is blue.",
+    "options": ["Report", "Rumour"],
+    "answer": "Report",
+    "explanation": "Report. Octopuses carry oxygen with a copper-based molecule called hemocyanin, which turns their blood blue.",
+    "difficulty": 2
+  },
+  {
+    "slug": "radioactive-bananas",
+    "prompt": "Rumour or Report: bananas are slightly radioactive.",
+    "options": ["Report", "Rumour"],
+    "answer": "Report",
+    "explanation": "Report. Bananas contain potassium-40, a naturally radioactive isotope, though the dose is far too small to matter.",
+    "difficulty": 2
+  }
+]

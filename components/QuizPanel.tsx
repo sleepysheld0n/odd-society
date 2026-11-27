@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { ensureMember, refreshMember } from "@/lib/useMember";
 import { rankForXp } from "@/lib/ranks";
 import { recordAnswer, resetQuizProgress } from "@/lib/quizProgress";
+import NextMission from "@/components/NextMission";
+import { todayIST } from "@/lib/dates";
 
 const TIME_LIMIT_MS = 30000;
 
@@ -30,6 +32,7 @@ export default function QuizPanel() {
   const [finishing, setFinishing] = useState(false);
   const [pendingFinish, setPendingFinish] = useState(false);
   const [msLeft, setMsLeft] = useState(TIME_LIMIT_MS);
+  const [closed, setClosed] = useState(false);
   const shownAt = useRef(0);
 
   // 1. Load the quiz, then restore the member's progress on it (if any)
@@ -38,15 +41,19 @@ export default function QuizPanel() {
 
     async function load() {
       const supabase = createClient();
-      const { data, error } = await supabase
+         const { data, error } = await supabase
         .from("quizzes")
         .select("id, publish_date, quiz_questions(position, questions(id, prompt, options))")
-        .order("publish_date", { ascending: false })
-        .limit(1)
-        .single();
+        .eq("publish_date", todayIST())
+        .maybeSingle();
       if (cancelled) return;
-      if (error || !data) {
-        setError(error?.message ?? "No quiz found.");
+      if (error) {
+        setError(error.message);
+        return;
+      }
+    
+      if (!data) {
+        setClosed(true);
         return;
       }
 
@@ -196,6 +203,19 @@ export default function QuizPanel() {
   if (error) {
     return <PixelPanel><p className="font-mono text-sm text-reject">Filing error: {error}</p></PixelPanel>;
   }
+    if (closed) {
+    return (
+      <PixelPanel className="bg-white/40">
+        <div className="mb-2 font-mono text-xs">OFFICE NOTICE</div>
+        <h1 className="mb-3 text-2xl font-extrabold leading-tight">
+          No mission has been filed for today.
+        </h1>
+        <p className="font-mono text-xs text-mute">
+          Management is aware. Management is, as always, thinking about it.
+        </p>
+      </PixelPanel>
+    );
+  }
   if (!questions || !q) {
     return <PixelPanel><p className="font-mono text-sm">Reticulating spreadsheets…</p></PixelPanel>;
   }
@@ -234,8 +254,11 @@ export default function QuizPanel() {
           </div>
         )}
 
-        <p className="font-mono text-xs text-mute">
+         <p className="font-mono text-xs text-mute">
           Your file has been stamped, filed and ignored with great care.
+        </p>
+        <p className="mt-2 font-mono text-xs">
+          Next mission files in <NextMission /> (midnight IST).
         </p>
       </PixelPanel>
     );

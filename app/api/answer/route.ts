@@ -1,3 +1,4 @@
+import { todayIST } from "@/lib/dates";
 import { NextResponse } from "next/server";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
 
   // Four independent lookups, run at the same time
-  const [link, attempt, key, question] = await Promise.all([
+    const [link, attempt, key, question, quiz] = await Promise.all([
     admin.from("quiz_questions").select("position")
       .eq("quiz_id", quizId).eq("question_id", questionId).maybeSingle(),
     admin.from("attempts")
@@ -31,7 +32,12 @@ export async function POST(request: Request) {
     admin.from("question_answers").select("correct_answer")
       .eq("question_id", questionId).single(),
     admin.from("questions").select("explanation").eq("id", questionId).single(),
+    admin.from("quizzes").select("publish_date").eq("id", quizId).maybeSingle(),
   ]);
+
+  if (quiz.data?.publish_date !== todayIST()) {
+    return NextResponse.json({ error: "That mission is closed." }, { status: 400 });
+  }
 
   if (!link.data) {
     return NextResponse.json({ error: "That question isn't on this quiz." }, { status: 400 });

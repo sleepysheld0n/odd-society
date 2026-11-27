@@ -21,6 +21,12 @@ export async function POST(request: Request) {
   const userId = user.id;
   const admin = createAdminClient();
 
+    const { data: quiz } = await admin
+    .from("quizzes").select("publish_date").eq("id", quizId).maybeSingle();
+  if (quiz?.publish_date !== todayIST()) {
+    return NextResponse.json({ error: "That mission is closed." }, { status: 400 });
+  }
+
   // The XP ledger's sum is the member's true total
   async function totalXp() {
     const { data } = await admin.from("xp_events").select("amount").eq("user_id", userId);

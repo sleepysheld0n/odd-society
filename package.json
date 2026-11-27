@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "seed": "node --env-file=.env.local scripts/seed-questions.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
