@@ -1,14 +1,19 @@
-import { RANKS, DEMO_USER } from "@/lib/ranks";
+"use client";
+import { RANKS, rankForXp } from "@/lib/ranks";
+import { useMember } from "@/lib/useMember";
 
 export default function Tower() {
+  const member = useMember();
+  const level = rankForXp(member?.total_xp ?? 0).level;
   const floors = [...RANKS].reverse(); // top floor first
+
   return (
     <aside className="rounded-2xl border-[3px] border-ink bg-ink p-3 shadow-hard">
       <div className="mb-2 text-center font-pixel text-xs tracking-widest text-lime">THE TOWER</div>
       <ul className="flex flex-col gap-1.5">
         {floors.map((f) => {
-          const locked = f.level > DEMO_USER.level;
-          const here = f.level === DEMO_USER.level;
+          const locked = f.level > level;
+          const here = f.level === level;
           return (
             <li key={f.level}>
               <button

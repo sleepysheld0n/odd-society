@@ -1,4 +1,4 @@
-import { DEMO_USER } from "@/lib/ranks";
+import MemberBadge from "@/components/MemberBadge";
 
 const LINKS = ["Missions", "Departments", "Archive", "Profile"];
 
@@ -17,9 +17,8 @@ export default function Header() {
           <button aria-label="Notifications" className="relative rounded-lg px-2 py-1 hover:bg-lime">
             ✉<span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-reject" />
           </button>
-          <span className="ml-2 rounded-md border-2 border-ink bg-sun px-2 py-1 font-mono text-xs">
-            {DEMO_USER.memberId}
-          </span>
+          
+          <MemberBadge />
         </nav>
       </div>
     </header>

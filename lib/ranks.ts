@@ -11,5 +11,7 @@ export const RANKS = [
   { level: 10, title: "CEO", floor: "Penthouse", xp: 28000 },
 ];
 
-// Pretend user, replaced by real data in Phase 2-3
-export const DEMO_USER = { level: 2, xp: 180, memberId: "ODD-000042" };
+// Highest rank whose XP requirement you've met
+export function rankForXp(xp: number) {
+  return [...RANKS].reverse().find((r) => xp >= r.xp) ?? RANKS[0];
+}
