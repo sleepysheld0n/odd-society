@@ -6,7 +6,9 @@ import CountUp from "@/components/ui/CountUp";
 import { createClient } from "@/lib/supabase/client";
 import { ensureMember, refreshMember } from "@/lib/useMember";
 import { rankForXp } from "@/lib/ranks";
-import { recordAnswer, resetQuizProgress } from "@/lib/quizProgress";
+import { recordAnswer, resetQuizProgress, settleElevator } from "@/lib/quizProgress";
+import PixelSprite from "@/components/ui/PixelSprite";
+import { DUCK } from "@/lib/sprites";
 import NextMission from "@/components/NextMission";
 import { todayIST } from "@/lib/dates";
 
@@ -66,7 +68,7 @@ export default function QuizPanel() {
       const member = await ensureMember();
       if (cancelled) return;
 
-      if (member) {
+            if (member) {
         const { data: attempt } = await supabase
           .from("attempts")
           .select("id, score, xp_awarded, finished_at")
@@ -82,8 +84,13 @@ export default function QuizPanel() {
           const rows = answers ?? [];
           if (cancelled) return;
 
+          // Rebuild the elevator, progress bar and score from the saved answers
+          resetQuizProgress();
+          rows.forEach((r) => recordAnswer(r.correct, list.length, r.points));
+          setScore(rows.reduce((sum, r) => sum + r.points, 0));
+
           if (attempt.finished_at) {
-            // Finished: show the stored results (no promotion stamp the second time)
+            settleElevator();
             const rank = rankForXp(member.total_xp);
             setFinish({
               points: attempt.score,
@@ -96,10 +103,6 @@ export default function QuizPanel() {
               achievements: [],
             });
           } else if (rows.length > 0) {
-            // Mid-quiz: rebuild the elevator and score, resume at the next unanswered question
-            resetQuizProgress();
-            rows.forEach((r) => recordAnswer(r.correct, list.length));
-            setScore(rows.reduce((sum, r) => sum + r.points, 0));
             const answeredIds = new Set(rows.map((r) => r.question_id));
             const nextIndex = list.findIndex((item) => !answeredIds.has(item.id));
             if (nextIndex === -1) setPendingFinish(true);
@@ -158,7 +161,7 @@ export default function QuizPanel() {
       }
       setResult(data);
       setScore((s) => s + data.points);
-      recordAnswer(data.correct, questions?.length ?? 7);
+      recordAnswer(data.correct, questions?.length ?? 7, data.points);
     } finally {
       setSubmitting(false);
     }
@@ -180,7 +183,7 @@ export default function QuizPanel() {
       }
       setFinish(data);
       await refreshMember();
-      if (data.promoted) resetQuizProgress(); // the car now sits at your new floor
+      if (data.promoted) settleElevator(); // the car now sits at your new floor
     } finally {
       setFinishing(false);
     }
@@ -305,64 +308,86 @@ export default function QuizPanel() {
 
   const seconds = Math.ceil(msLeft / 1000);
   const urgent = msLeft <= 10000 && !result;
+  const clock = `00:${String(seconds).padStart(2, "0")}`;
 
   return (
-    <PixelPanel className="bg-white/40">
-      <div className="mb-4 flex items-center justify-between font-mono text-xs">
-        <span>MISSION 042 · QUESTION {index + 1}/{questions.length}</span>
+    <div className="overflow-hidden rounded-3xl border-[3px] border-ink bg-paper shadow-hard">
+      <div className="flex items-center justify-between bg-ink px-5 py-3 font-mono">
+        <span className="text-lg font-bold tracking-wide text-lime sm:text-xl">MISSION #042</span>
         <span
-          className={`rounded-md border-2 border-ink px-2 py-0.5 ${
-            urgent ? "animate-pulse bg-reject text-paper" : "bg-sun"
+          className={`flex items-center gap-2 text-lg font-bold sm:text-xl ${
+            urgent ? "animate-pulse text-reject" : "text-paper"
           }`}
         >
-          ⏱ 0:{String(seconds).padStart(2, "0")}
+          <ClockIcon />
+          {clock}
         </span>
       </div>
 
-      <h1 className="mb-5 text-2xl font-extrabold leading-tight lg:text-3xl">{q.prompt}</h1>
-
-      <div className="mb-5 grid gap-3 sm:grid-cols-2">
-        {q.options.map((o, i) => (
-          <button
-            key={o}
-            disabled={result !== null}
-            onClick={() => setPicked(i)}
-            className={`rounded-xl border-[3px] border-ink p-3 text-left font-bold shadow-hard-sm transition-transform
-              enabled:hover:-translate-y-0.5 ${optionStyle(o, i)}`}
-          >
-            <span className="mr-2 font-pixel">{"ABCD"[i]}</span>{o}
-          </button>
-        ))}
-      </div>
-
-      {result && (
-        <div className="mb-5 rounded-xl border-[3px] border-ink bg-white/60 p-4">
-          <div
-            className={`inline-block -rotate-3 animate-stamp border-[3px] px-3 py-1 font-pixel text-xl tracking-widest
-              ${result.correct ? "border-ink bg-lime text-ink" : "border-reject text-reject"}`}
-          >
-            {result.correct ? "CORRECT" : "REJECTED"}
-          </div>
-          <p className="mt-3 text-sm font-semibold">{result.explanation}</p>
-          <p className="mt-1 font-mono text-xs text-mute">
-            +{result.points} pts
-            {result.correct && result.points > 100 ? ` (incl. +${result.points - 100} speed)` : ""}
-            {" "}· session total {score}
-          </p>
+      <div className="px-5 pb-6 pt-4 sm:px-8">
+        <div className="mb-2 text-center font-mono text-xs text-mute">
+          QUESTION {index + 1} OF {questions.length}
         </div>
-      )}
+        <div className="mb-3 flex justify-center">
+          <PixelSprite rows={DUCK.rows} palette={DUCK.palette} scale={5} />
+        </div>
+        <h1 className="mx-auto mb-6 max-w-xl text-center font-mono text-xl font-medium leading-snug sm:text-2xl lg:text-3xl">
+          {q.prompt}
+        </h1>
 
-      {!result ? (
-        <ChunkyButton disabled={picked === null || submitting} onClick={submit}>
-          {submitting ? "FILING…" : "SUBMIT"}
-        </ChunkyButton>
-      ) : isLast ? (
-        <ChunkyButton disabled={finishing} onClick={finishQuiz}>
-          {finishing ? "TALLYING…" : "SEE RESULTS"}
-        </ChunkyButton>
-      ) : (
-        <ChunkyButton onClick={next}>NEXT →</ChunkyButton>
-      )}
-    </PixelPanel>
+        <div className="mb-5 grid gap-3 sm:grid-cols-2">
+          {q.options.map((o, i) => (
+            <button
+              key={o}
+              disabled={result !== null}
+              onClick={() => setPicked(i)}
+              className={`rounded-xl border-2 border-ink px-4 py-4 text-center font-mono text-sm font-medium
+                transition-transform enabled:hover:-translate-y-0.5 sm:text-base ${optionStyle(o, i)}`}
+            >
+              {o}
+            </button>
+          ))}
+        </div>
+
+        {result && (
+          <div className="mb-5 rounded-xl border-2 border-ink bg-white/60 p-4">
+            <div
+              className={`inline-block -rotate-3 animate-stamp border-[3px] px-3 py-1 font-pixel text-xl tracking-widest
+                ${result.correct ? "border-ink bg-lime text-ink" : "border-reject text-reject"}`}
+            >
+              {result.correct ? "CORRECT" : "REJECTED"}
+            </div>
+            <p className="mt-3 font-mono text-sm">{result.explanation}</p>
+            <p className="mt-1 font-mono text-xs text-mute">
+              +{result.points} pts
+              {result.correct && result.points > 100 ? ` (incl. +${result.points - 100} speed)` : ""}
+            </p>
+          </div>
+        )}
+
+        <div className="flex justify-center">
+          {!result ? (
+            <ChunkyButton disabled={picked === null || submitting} onClick={submit}>
+              {submitting ? "FILING…" : "SUBMIT"}
+            </ChunkyButton>
+          ) : isLast ? (
+            <ChunkyButton disabled={finishing} onClick={finishQuiz}>
+              {finishing ? "TALLYING…" : "SEE RESULTS"}
+            </ChunkyButton>
+          ) : (
+            <ChunkyButton onClick={next}>NEXT →</ChunkyButton>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l3 2M9 2h6" />
+    </svg>
   );
 }

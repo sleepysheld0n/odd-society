@@ -40,3 +40,9 @@ body {
   75% { transform: translateX(6px); }
 }
 .animate-shake { animation: shake 280ms; }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-bob { animation: bob 1.2s steps(1, end) infinite; }
