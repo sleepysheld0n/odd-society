@@ -40,17 +40,17 @@ export default function CityBackdrop() {
         </pattern>
       </defs>
 
-      <Cloud x={90} y={150} s={1.3} />
-      <Cloud x={560} y={90} s={1} />
-      <Cloud x={1020} y={190} s={1.5} />
-      <Cloud x={1360} y={100} s={1} />
+      <Cloud x={90} y={310} s={1.3} />
+      <Cloud x={560} y={260} s={1} />
+      <Cloud x={1020} y={360} s={1.5} />
+      <Cloud x={1360} y={290} s={1} />
 
       {LAYERS.map((layer, li) => (
         <g key={li}>
           {layer.items.map(([x, w, h], i) => (
             <g key={i}>
               <rect x={x} y={900 - h} width={w} height={h} fill={layer.fill} />
-              <rect x={x} y={900 - h} width={w} height={h} fill="url(#windows)" opacity="0.35" />
+              <rect x={x} y={900 - h} width={w} height={h} fill="url(#windows)" opacity="0.18" />
             </g>
           ))}
         </g>

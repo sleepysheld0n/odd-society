@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import PixelPanel from "@/components/ui/PixelPanel";
+import PixelPanel from "@/components/ui/MissionFrame";
 import ChunkyButton from "@/components/ui/ChunkyButton";
 import CountUp from "@/components/ui/CountUp";
 import { createClient } from "@/lib/supabase/client";
