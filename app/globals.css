@@ -46,3 +46,21 @@ body {
   50% { transform: translateY(-4px); }
 }
 .animate-bob { animation: bob 1.2s steps(1, end) infinite; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+.twinkle { animation: twinkle 3s steps(1, end) infinite; }
+
+@keyframes drift {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(40px); }
+}
+.animate-drift { animation: drift 40s ease-in-out infinite alternate; }
+
+@keyframes train {
+  from { transform: translateX(-400px); }
+  to { transform: translateX(2000px); }
+}
+.animate-train { animation: train 45s linear infinite; }
