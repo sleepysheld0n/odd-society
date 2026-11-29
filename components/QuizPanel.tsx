@@ -60,9 +60,13 @@ export default function QuizPanel() {
         return;
       }
 
-      const list: Question[] = [...data.quiz_questions]
-        .sort((a: { position: number }, b: { position: number }) => a.position - b.position)
-        .map((qq: { questions: Question }) => qq.questions);
+        const list: Question[] = [...data.quiz_questions]
+        .sort((a, b) => a.position - b.position)
+        .map((qq) => {
+          // Supabase types this join as a list, but it's a single row at runtime
+          const joined = qq.questions as unknown as Question | Question[];
+          return Array.isArray(joined) ? joined[0] : joined;
+        });
 
       // Has this member already started or finished this quiz?
       const member = await ensureMember();
@@ -228,7 +232,7 @@ export default function QuizPanel() {
     if (finish) {
     return (
       <PixelPanel className="bg-white/40">
-        <div className="mb-2 font-mono text-xs">MISSION 042 · COMPLETE</div>
+        <div className="mb-2 font-mono text-xs">REVIEW COMPLETE</div>
         <h1 className="mb-5 text-3xl font-extrabold leading-tight">
           Performance review: {finish.correctCount}/{finish.total}
         </h1>
@@ -295,7 +299,7 @@ export default function QuizPanel() {
   if (pendingFinish) {
     return (
       <PixelPanel className="bg-white/40">
-        <div className="mb-2 font-mono text-xs">MISSION 042 · AWAITING REVIEW</div>
+        <div className="mb-2 font-mono text-xs">AWAITING REVIEW</div>
         <h1 className="mb-5 text-2xl font-extrabold leading-tight">
           All {questions.length} answers are on file.
         </h1>

@@ -167,7 +167,7 @@ function Floor({
       </text>
 
       {locked && (
-        <g transform={`translate(${rx + ROOM_W / 2 - 8} ${top + 18})`}>
+        <g transform={`translate(${rx + 9} ${top + 15})`}>
           <path d="M3 8V5a5 5 0 0 1 10 0v3" fill="none" stroke="#E5A83A" strokeWidth={2.5} />
           <rect x={0} y={8} width={16} height={12} fill="#E5A83A" stroke={C.ink} strokeWidth={1.5} />
         </g>

@@ -30,6 +30,11 @@ export function recordAnswer(correct: boolean, total: number, points = 0) {
   emit();
 }
 
+// Overwrite the displayed score (used to add the perfect-score bonus once the quiz is finished)
+export function setPoints(points: number) {
+  state = { ...state, points };
+  emit();
+}
 // After a promotion: the elevator restarts from the new floor,
 // but the progress bar and score stay on screen
 export function settleElevator() {

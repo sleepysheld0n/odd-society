@@ -8,7 +8,7 @@ import StickyNote from "@/components/StickyNote";
 
 export default function Home() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)_300px]">
+    <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)_300px]">
       <div className="order-2 flex flex-col gap-4 lg:order-none">
         <Tower />
         <CurrentFloor />

@@ -1,0 +1,170 @@
+[
+  {
+    "slug": "ganges-river-dolphin",
+    "prompt": "Which animal is India's national aquatic animal?",
+    "options": ["Ganges river dolphin", "Olive ridley turtle", "Saltwater crocodile", "Indian rohu"],
+    "answer": "Ganges river dolphin",
+    "explanation": "The Ganges river dolphin was declared India's national aquatic animal in 2009. It is almost blind and finds its way by echolocation.",
+    "difficulty": 2
+  },
+  {
+    "slug": "gateway-of-india",
+    "prompt": "The Gateway of India in Mumbai was built to mark the visit of which monarch?",
+    "options": ["King George V", "Queen Victoria", "King Edward VII", "King George VI"],
+    "answer": "King George V",
+    "explanation": "It commemorates the 1911 visit of King George V and Queen Mary to India. The arch was completed in 1924.",
+    "difficulty": 3
+  },
+  {
+    "slug": "everest-not-tallest",
+    "prompt": "Rumour or Report: Mount Everest is not the tallest mountain on Earth when measured from base to peak.",
+    "options": ["Report", "Rumour"],
+    "answer": "Report",
+    "explanation": "Report. Everest has the highest summit above sea level, but Mauna Kea in Hawaii is taller when measured from its base on the ocean floor.",
+    "difficulty": 2
+  },
+  {
+    "slug": "smallest-bone",
+    "prompt": "What is the smallest bone in the human body?",
+    "options": ["Stapes", "Hyoid", "Radius", "Patella"],
+    "answer": "Stapes",
+    "explanation": "The stapes, a tiny bone in the middle ear, is only about 3 millimetres long.",
+    "difficulty": 2
+  },
+  {
+    "slug": "australia-capital",
+    "prompt": "What is the capital of Australia?",
+    "options": ["Sydney", "Melbourne", "Canberra", "Perth"],
+    "answer": "Canberra",
+    "explanation": "Canberra. It was purpose-built as a compromise between the rival cities of Sydney and Melbourne.",
+    "difficulty": 1
+  },
+  {
+    "slug": "isro-headquarters",
+    "prompt": "In which city is the headquarters of ISRO, India's space agency?",
+    "options": ["Bengaluru", "Hyderabad", "Thiruvananthapuram", "Chennai"],
+    "answer": "Bengaluru",
+    "explanation": "ISRO is headquartered in Bengaluru. Its main launch site, Sriharikota, is in Andhra Pradesh.",
+    "difficulty": 2
+  },
+  {
+    "slug": "great-wall-from-moon",
+    "prompt": "Rumour or Report: you can see the Great Wall of China from the Moon with the naked eye.",
+    "options": ["Report", "Rumour"],
+    "answer": "Rumour",
+    "explanation": "Rumour. The Wall is very long but very narrow, and from the Moon's distance no human-made structure can be picked out by eye.",
+    "difficulty": 1
+  },
+  {
+    "slug": "pink-city",
+    "prompt": "Which Indian city is nicknamed the Pink City?",
+    "options": ["Jaipur", "Jodhpur", "Udaipur", "Bikaner"],
+    "answer": "Jaipur",
+    "explanation": "Jaipur's old city was painted a terracotta pink in the 1870s to welcome a royal visitor.",
+    "difficulty": 1
+  },
+  {
+    "slug": "cleopatra-timeline",
+    "prompt": "Rumour or Report: Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.",
+    "options": ["Report", "Rumour"],
+    "answer": "Report",
+    "explanation": "Report. The Great Pyramid was built around 2560 BCE, Cleopatra died in 30 BCE, and the Moon landing was in 1969: roughly 2,500 years one way and 2,000 the other.",
+    "difficulty": 3
+  },
+  {
+    "slug": "sodium-symbol",
+    "prompt": "What is the chemical symbol for sodium?",
+    "options": ["Na", "So", "Sd", "S"],
+    "answer": "Na",
+    "explanation": "Na comes from natrium, the Latin name for sodium.",
+    "difficulty": 2
+  },
+  {
+    "slug": "shampoo-origin",
+    "prompt": "Which everyday English word comes from a Hindi word for massaging?",
+    "options": ["Shampoo", "Balcony", "Lemon", "Cushion"],
+    "answer": "Shampoo",
+    "explanation": "Shampoo comes from the Hindi chāmpo, meaning to press or massage.",
+    "difficulty": 2
+  },
+  {
+    "slug": "goldfish-memory",
+    "prompt": "Rumour or Report: goldfish have a three-second memory.",
+    "options": ["Report", "Rumour"],
+    "answer": "Rumour",
+    "explanation": "Rumour. Goldfish can remember things for weeks or months, and can even learn to respond to feeding cues.",
+    "difficulty": 1
+  },
+  {
+    "slug": "adult-bone-count",
+    "prompt": "How many bones does a typical adult human have?",
+    "options": ["106", "206", "306", "406"],
+    "answer": "206",
+    "explanation": "Adults have 206. Babies are born with around 300, and many of them fuse together as they grow.",
+    "difficulty": 1
+  },
+  {
+    "slug": "not-a-light-primary",
+    "prompt": "Which of these is NOT a primary colour of light?",
+    "options": ["Red", "Green", "Blue", "Yellow"],
+    "answer": "Yellow",
+    "explanation": "The primary colours of light are red, green and blue. Yellow is what you see when red and green light mix.",
+    "difficulty": 2
+  },
+  {
+    "slug": "mars-day-length",
+    "prompt": "Rumour or Report: a day on Mars is slightly longer than a day on Earth.",
+    "options": ["Report", "Rumour"],
+    "answer": "Report",
+    "explanation": "Report. A day on Mars lasts about 24 hours and 40 minutes.",
+    "difficulty": 2
+  },
+  {
+    "slug": "lightning-twice",
+    "prompt": "Rumour or Report: lightning never strikes the same place twice.",
+    "options": ["Report", "Rumour"],
+    "answer": "Rumour",
+    "explanation": "Rumour. Tall structures are hit again and again. The Empire State Building is struck many times a year.",
+    "difficulty": 1
+  },
+  {
+    "slug": "sun-composition",
+    "prompt": "Which gas makes up most of the Sun?",
+    "options": ["Hydrogen", "Helium", "Oxygen", "Nitrogen"],
+    "answer": "Hydrogen",
+    "explanation": "Hydrogen makes up about three quarters of the Sun's mass, and most of the rest is helium.",
+    "difficulty": 1
+  },
+  {
+    "slug": "egg-laying-mammal",
+    "prompt": "Which of these mammals lays eggs?",
+    "options": ["Platypus", "Kangaroo", "Otter", "Armadillo"],
+    "answer": "Platypus",
+    "explanation": "The platypus and the echidnas are the only egg-laying mammals, known as monotremes.",
+    "difficulty": 2
+  },
+  {
+    "slug": "snowflake-sides",
+    "prompt": "How many sides or arms does a typical snow crystal have?",
+    "options": ["4", "5", "6", "8"],
+    "answer": "6",
+    "explanation": "Water molecules lock into a hexagonal pattern as they freeze, so snow crystals typically have six sides or arms.",
+    "difficulty": 1
+  },
+  {
+    "slug": "liquid-metal",
+    "prompt": "Which metal is liquid at normal room temperature?",
+    "options": ["Mercury", "Lead", "Tin", "Zinc"],
+    "answer": "Mercury",
+    "explanation": "Mercury melts at about minus 39 degrees Celsius, so it is liquid at room temperature.",
+    "difficulty": 1
+  },
+  {
+    "slug": "longest-coastline-state",
+    "prompt": "Which Indian state has the longest coastline?",
+    "options": ["Gujarat", "Maharashtra", "Tamil Nadu", "Andhra Pradesh"],
+    "answer": "Gujarat",
+    "explanation": "Gujarat has the longest coastline of any Indian state, at well over a thousand kilometres.",
+    "difficulty": 3
+  }
+]

@@ -69,11 +69,19 @@ export async function getProfileByMemberId(memberId: string) {
       accuracy: answers.length ? Math.round((100 * correct) / answers.length) : 0,
       fastestMs,
     },
-    recent: finished.slice(0, 5).map((a) => ({
-      date: a.quizzes?.publish_date as string | undefined,
-      score: a.score as number,
-      xp: a.xp_awarded as number,
-    })),
+     recent: finished.slice(0, 5).map((a) => {
+      // Same join quirk: a single row at runtime, typed as a list
+      const joined = a.quizzes as unknown as
+        | { publish_date: string }
+        | { publish_date: string }[]
+        | null;
+      const quiz = Array.isArray(joined) ? joined[0] : joined;
+      return {
+        date: quiz?.publish_date,
+        score: a.score as number,
+        xp: a.xp_awarded as number,
+      };
+    }),
     achievements,
   };
 }

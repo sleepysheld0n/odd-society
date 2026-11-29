@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const PER_QUIZ = 7;
 
@@ -24,7 +24,15 @@ function fail(message, error) {
 }
 
 // 1. Read and sanity-check the bank
-const bank = JSON.parse(readFileSync("content/questions.json", "utf8"));
+// Every .json file in /content is part of the bank
+const files = readdirSync("content").filter((f) => f.endsWith(".json")).sort();
+const bank = files.flatMap((f) => JSON.parse(readFileSync(`content/${f}`, "utf8")));
+
+const seen = new Set();
+for (const q of bank) {
+  if (seen.has(q.slug)) fail(`Duplicate slug: ${q.slug}`);
+  seen.add(q.slug);
+}
 for (const q of bank) {
   const ok =
     q.slug && q.prompt && q.explanation &&
