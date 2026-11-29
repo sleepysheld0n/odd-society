@@ -4,11 +4,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export async function getProfileByMemberId(memberId: string) {
   const admin = createAdminClient();
 
-  const { data: profile } = await admin
+  const { data: profile, error: profileError } = await admin
     .from("profiles")
     .select("id, member_id, username, total_xp, joined_at")
     .eq("member_id", memberId)
     .maybeSingle();
+  if (profileError) throw new Error(`Profile lookup failed: ${profileError.message}`);
   if (!profile) return null;
 
   // Every finished quiz, newest first (with the quiz's date)
@@ -34,6 +35,32 @@ export async function getProfileByMemberId(memberId: string) {
     }
   }
 
+  // Achievements: unlocked ones in full, locked hidden ones blanked out HERE on the server
+  const [{ data: defs }, { data: unlocked }] = await Promise.all([
+    admin
+      .from("achievements")
+      .select("key, name, description, icon, is_hidden")
+      .order("sort"),
+    admin
+      .from("user_achievements")
+      .select("achievement_key, unlocked_at")
+      .eq("user_id", profile.id),
+  ]);
+  const unlockedAt = new Map(
+    (unlocked ?? []).map((u) => [u.achievement_key, u.unlocked_at as string])
+  );
+  const achievements = (defs ?? []).map((d) => {
+    const at = unlockedAt.get(d.key) ?? null;
+    const secret = d.is_hidden && !at;
+    return {
+      key: d.key as string,
+      name: secret ? "???" : (d.name as string),
+      description: secret ? "Hidden. Keep exploring." : (d.description as string),
+      icon: secret ? "❔" : (d.icon as string),
+      unlockedAt: at,
+    };
+  });
+
   return {
     profile,
     stats: {
@@ -47,5 +74,6 @@ export async function getProfileByMemberId(memberId: string) {
       score: a.score as number,
       xp: a.xp_awarded as number,
     })),
+    achievements,
   };
 }

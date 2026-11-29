@@ -17,6 +17,7 @@ type Result = { correct: boolean; correctAnswer: string; explanation: string; po
 type Finish = {
   points: number; xp: number; correctCount: number; total: number; totalXp: number;
   rank: { level: number; title: string; floor: string }; promoted: boolean;
+  achievements: { key: string; name: string; description: string; icon: string }[];
 };
 
 export default function QuizPanel() {
@@ -92,6 +93,7 @@ export default function QuizPanel() {
               totalXp: member.total_xp,
               rank: { level: rank.level, title: rank.title, floor: rank.floor },
               promoted: false,
+              achievements: [],
             });
           } else if (rows.length > 0) {
             // Mid-quiz: rebuild the elevator and score, resume at the next unanswered question
@@ -220,7 +222,7 @@ export default function QuizPanel() {
     return <PixelPanel><p className="font-mono text-sm">Reticulating spreadsheets…</p></PixelPanel>;
   }
 
-  if (finish) {
+    if (finish) {
     return (
       <PixelPanel className="bg-white/40">
         <div className="mb-2 font-mono text-xs">MISSION 042 · COMPLETE</div>
@@ -254,7 +256,30 @@ export default function QuizPanel() {
           </div>
         )}
 
-         <p className="font-mono text-xs text-mute">
+        {finish.achievements.length > 0 && (
+          <div className="mb-5">
+            <div className="mb-2 font-pixel text-xs tracking-widest text-mute">NEW ACHIEVEMENTS</div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {finish.achievements.map((a, i) => (
+                <div
+                  key={a.key}
+                  className="flex animate-stamp gap-3 rounded-xl border-[3px] border-ink bg-sun p-3 shadow-hard-sm"
+                  style={{ animationDelay: `${1400 + i * 350}ms` }}
+                >
+                  <div className="grid h-12 w-12 shrink-0 place-items-center border-2 border-ink bg-paper text-2xl">
+                    {a.icon}
+                  </div>
+                  <div>
+                    <div className="font-pixel">{a.name}</div>
+                    <div className="text-xs">{a.description}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <p className="font-mono text-xs text-mute">
           Your file has been stamped, filed and ignored with great care.
         </p>
         <p className="mt-2 font-mono text-xs">

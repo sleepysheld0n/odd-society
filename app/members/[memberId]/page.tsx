@@ -9,7 +9,7 @@ async function Badge({ params }: { params: Promise<{ memberId: string }> }) {
   const data = await getProfileByMemberId(decodeURIComponent(memberId).toUpperCase());
   if (!data) notFound();
 
-  const { profile: p, stats, recent } = data;
+  const { profile: p, stats, recent, achievements } = data;
   const rank = rankForXp(p.total_xp);
   const next = RANKS[rank.level]; // 0-based array, so this is the NEXT rank
   const pct = next ? Math.min(1, (p.total_xp - rank.xp) / (next.xp - rank.xp)) : 1;
@@ -93,10 +93,35 @@ async function Badge({ params }: { params: Promise<{ memberId: string }> }) {
           )}
         </PixelPanel>
 
-        <PixelPanel title="Achievements">
-          <p className="font-mono text-sm text-mute">
-            The Filing Department is still looking for the filing cabinet. Check back soon.
-          </p>
+                <PixelPanel
+          title={`Achievements · ${achievements.filter((a) => a.unlockedAt).length}/${achievements.length}`}
+        >
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {achievements.map((a) => (
+              <li
+                key={a.key}
+                className={`flex gap-3 rounded-xl border-[3px] border-ink p-3 ${
+                  a.unlockedAt ? "bg-sun shadow-hard-sm" : "bg-paper opacity-60 grayscale"
+                }`}
+              >
+                <div className="grid h-12 w-12 shrink-0 place-items-center border-2 border-ink bg-paper text-2xl">
+                  {a.icon}
+                </div>
+                <div>
+                  <div className="font-pixel">{a.name}</div>
+                  <div className="text-xs">{a.description}</div>
+                  {a.unlockedAt && (
+                    <div className="mt-1 font-mono text-[10px] text-mute">
+                      Unlocked{" "}
+                      {new Date(a.unlockedAt).toLocaleDateString("en-GB", {
+                        day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata",
+                      })}
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         </PixelPanel>
       </div>
     </div>

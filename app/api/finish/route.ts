@@ -2,11 +2,25 @@ import { NextResponse } from "next/server";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rankForXp } from "@/lib/ranks";
+import { todayIST } from "@/lib/dates";
+import { awardAchievements } from "@/lib/achievements";
 
 const PERFECT_BONUS = 100;
 const COMPLETION_XP = 20;
 
 export async function POST(request: Request) {
+  try {
+    return await finish(request);
+  } catch (e) {
+    console.error("finish route crashed:", e);
+    return NextResponse.json(
+      { error: "The records department had a problem. Try again." },
+      { status: 500 }
+    );
+  }
+}
+
+async function finish(request: Request) {
   const body = await request.json().catch(() => null);
   const quizId = body?.quizId;
   if (typeof quizId !== "string") {
@@ -21,7 +35,8 @@ export async function POST(request: Request) {
   const userId = user.id;
   const admin = createAdminClient();
 
-    const { data: quiz } = await admin
+  // Only today's quiz can pay out
+  const { data: quiz } = await admin
     .from("quizzes").select("publish_date").eq("id", quizId).maybeSingle();
   if (quiz?.publish_date !== todayIST()) {
     return NextResponse.json({ error: "That mission is closed." }, { status: 400 });
@@ -50,7 +65,7 @@ export async function POST(request: Request) {
 
   const { data: answers } = await admin
     .from("attempt_answers")
-    .select("correct, points")
+    .select("correct, points, time_ms")
     .eq("attempt_id", attempt.id);
 
   const answered = answers?.length ?? 0;
@@ -68,6 +83,7 @@ export async function POST(request: Request) {
       totalXp: xpNow,
       rank: { level: rank.level, title: rank.title, floor: rank.floor },
       promoted: false,
+      achievements: [],
     });
   }
 
@@ -96,9 +112,22 @@ export async function POST(request: Request) {
   const after = rankForXp(newTotal);
   const before = rankForXp(newTotal - (firstTime ? xp : 0));
 
+  // Only the finish that actually paid out XP can award badges
+  const achievements = firstTime
+    ? await awardAchievements({
+        userId,
+        correctCount,
+        total,
+        totalXp: newTotal,
+        answers: answers ?? [],
+      })
+    : [];
+
   return NextResponse.json({
     points, xp, correctCount, total, totalXp: newTotal,
     rank: { level: after.level, title: after.title, floor: after.floor },
     promoted: firstTime && after.level > before.level,
+    achievements,
   });
 }
+  
